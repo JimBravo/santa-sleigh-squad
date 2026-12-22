@@ -1,0 +1,11 @@
+# Local tooling, test runners and build/deploy copies
+.freebuff/
+node_modules/
+dist/
+*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

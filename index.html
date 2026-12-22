@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a22">
+  <meta name="description" content="Santa's Sleigh Squad - a 16-bit Christmas side-scroller.">
+  <title>Santa's Sleigh Squad</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230b0a22'/%3E%3Crect x='6' y='2' width='4' height='3' fill='%23e63946'/%3E%3Crect x='5' y='5' width='6' height='2' fill='%23fff6ea'/%3E%3Crect x='4' y='7' width='8' height='5' fill='%23e63946'/%3E%3Crect x='3' y='12' width='10' height='2' fill='%23ffd166'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <strong>SLEIGH SQUAD</strong>
+          <small>SAVE CHRISTMAS</small>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="soundBtn" type="button" title="Sound (M)">SOUND ON</button>
+        <button id="pauseBtn" type="button" title="Pause (P)" disabled>PAUSE</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap" id="stageWrap">
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <canvas id="game" width="384" height="216" tabindex="0" aria-label="Santa's Sleigh Squad. A 16-bit Christmas side-scroller. Use arrow keys or A and D to move, Space to jump, Z to attack, X for special, P to pause.">
+            Your browser does not support the canvas element.
+          </canvas>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div class="vignette" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="touch touch-hidden" id="touchControls" aria-hidden="true">
+        <div class="touch-side touch-move">
+          <button class="tbtn move" type="button" data-control="left" aria-label="Move left"><span class="arrow arrow-left" aria-hidden="true"></span></button>
+          <button class="tbtn move" type="button" data-control="right" aria-label="Move right"><span class="arrow arrow-right" aria-hidden="true"></span></button>
+        </div>
+        <div class="touch-side touch-act">
+          <button class="tbtn special" type="button" data-control="special" aria-label="Special move"><span class="t-main">SPECIAL</span><span class="cool" aria-hidden="true"></span></button>
+          <button class="tbtn attack" type="button" data-control="attack" aria-label="Attack"><span class="t-main" id="attackLabel">THROW</span></button>
+          <button class="tbtn jump" type="button" data-control="jump" aria-label="Jump"><span class="t-main">JUMP</span></button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottombar">
+      <span class="keys">MOVE: A/D or ARROWS &nbsp;&middot;&nbsp; JUMP: SPACE/W &nbsp;&middot;&nbsp; ATTACK: Z &nbsp;&middot;&nbsp; SPECIAL: X &nbsp;&middot;&nbsp; PAUSE: P</span>
+      <span class="rotate-hint">&#8635; TURN YOUR PHONE SIDEWAYS FOR A WIDER VIEW</span>
+    </footer>
+  </div>
+
+  <script src="assets.js"></script>
+  <script src="core.js"></script>
+  <script src="render.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
