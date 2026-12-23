@@ -1,0 +1,59 @@
+name: Stames Arcade
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact public game revision
+        run: |
+          git init --quiet
+          git fetch --no-tags --depth=1 "https://github.com/${GITHUB_REPOSITORY}.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Validate the static game and its dependencies
+        run: |
+          for file in index.html style.css assets.js core.js render.js ui.js; do
+            test -f "$file" && test -s "$file" && test ! -L "$file" || exit 1
+            test "$(wc -c < "$file")" -le 5242880
+          done
+          for file in assets.js core.js render.js ui.js; do node --check "$file"; done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          refs = re.findall(r"""(?:src|href)=["']([^"']+)""", html)
+          assert [x for x in refs if not x.startswith("data:")] == [
+              "style.css", "assets.js", "core.js", "render.js", "ui.js"
+          ], "Update the arcade deployment file list before adding dependencies"
+          assert 'id="game"' in html
+          PY
+      - name: Smoke test game startup in Chrome
+        run: |
+          python3 -m http.server 8791 --bind 127.0.0.1 >/tmp/arcade-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8791/ >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path('index.html')
+          html = page.read_text()
+          probe = """<script>
+          setTimeout(() => {
+            const c = document.getElementById('game');
+            const data = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+            if (new Set(new Uint32Array(data.buffer)).size > 10)
+              document.body.setAttribute('data-arcade-ready','yes');
+          }, 500);
+          </script>"""
+          page.write_text(html.replace('</body>', probe + '</body>'))
+          PY
+          google-chrome --headless --disable-gpu --virtual-time-budget=3000 --dump-dom http://127.0.0.1:8791/ > /tmp/arcade.html
+          grep -q 'data-arcade-ready="yes"' /tmp/arcade.html
