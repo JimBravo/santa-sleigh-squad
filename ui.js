@@ -347,7 +347,7 @@
     const p = toLogical(e);
     App.hoverX = p.x; App.hoverY = p.y; App.mouseActive = e.pointerType !== 'touch';
     try { canvas.focus({ preventScroll: true }); } catch (err) { canvas.focus(); }
-    if (App.screen === 'play' || App.screen === 'pause') return;
+    if (App.screen === 'play') return;
     const h = pickHit(p.x, p.y);
     if (h) {
       if (h.hero) App.hoverHero = h.hero;
@@ -381,8 +381,8 @@
   touchEl.addEventListener('lostpointercapture', onTouchUp);
   touchEl.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
-  soundBtn.addEventListener('click', function () { Sound.init(); toggleSound(); });
-  pauseBtn.addEventListener('click', function () { Sound.init(); togglePause(); });
+  soundBtn.addEventListener('click', function () { Sound.init(); toggleSound(); soundBtn.blur(); });
+  pauseBtn.addEventListener('click', function () { Sound.init(); togglePause(); pauseBtn.blur(); });
 
   const KEYMAP = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
@@ -393,6 +393,9 @@
     const ctrl = KEYMAP[code];
     if (e.repeat) { if (ctrl || code === 'Space' || code === 'KeyP' || code === 'KeyM') e.preventDefault(); return; }
     Sound.init();
+    // A focused topbar button would also fire its click on Enter or Space and undo the menu action.
+    const ae = document.activeElement;
+    if (ae && ae.tagName === 'BUTTON' && (code === 'Enter' || code === 'Space')) { e.preventDefault(); ae.blur(); }
     if (code === 'KeyM') { e.preventDefault(); toggleSound(); return; }
     if (App.screen === 'play' && !App.paused) {
       if (code === 'KeyP' || code === 'Escape') { e.preventDefault(); togglePause(); return; }
